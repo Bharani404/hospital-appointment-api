@@ -19,14 +19,18 @@ async function seed() {
       create: { firstName: 'Dev', lastName: 'Patel', email: 'dev.patel@example.com', dateOfBirth: new Date('1992-08-20T00:00:00Z'), phone: '555-0202' },
     });
     const appointments = [
-      { patientId: patient.patientId, doctorId: doctor.doctorId, appointmentDate: new Date('2030-01-15T10:00:00Z') },
-      { patientId: secondPatient.patientId, doctorId: secondDoctor.doctorId, appointmentDate: new Date('2030-01-16T11:00:00Z') },
+      { patientId: patient.id, doctorId: doctor.id, appointmentDate: new Date(Date.now() + 7 * 86_400_000), notes: 'Seed appointment' },
+      { patientId: secondPatient.id, doctorId: secondDoctor.id, appointmentDate: new Date(Date.now() + 14 * 86_400_000), notes: 'Seed appointment' },
     ];
     for (const appointment of appointments) {
-      const existing = await tx.appointment.findFirst({ where: appointment });
+      const existing = await tx.appointment.findFirst({
+        where: { patientId: appointment.patientId, doctorId: appointment.doctorId, notes: appointment.notes },
+      });
       if (!existing) await tx.appointment.create({ data: { ...appointment, status: 'scheduled' } });
     }
-    const appointmentCount = await tx.appointment.count({ where: { OR: appointments } });
+    const appointmentCount = await tx.appointment.count({
+      where: { OR: appointments.map(({ patientId, doctorId, notes }) => ({ patientId, doctorId, notes })) },
+    });
     return { doctors: 2, patients: 2, appointments: appointmentCount };
   });
 }

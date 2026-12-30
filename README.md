@@ -12,7 +12,7 @@ TypeScript CRUD functions using Prisma 7 and PostgreSQL.
 6. Run `npx prisma generate`, then `npx prisma db seed`.
 7. Run `npm test` and `npm run check` to exercise CRUD and validate the TypeScript and Prisma schema.
 
-The included SQL defines a three-table teaching schema with indexes for doctor schedules and patient appointment status. Replace it and reconcile the Prisma schema if your lesson specifies different columns. Seed records are fictional. Seeding runs in a transaction and can be repeated. The test creates uniquely named records and cleans them up even when a check fails.
+The included SQL defines a three-table teaching schema with indexes for doctor schedules and patient appointment status. Patient deletion cascades to appointments. Doctor deletion is restricted while appointments exist. Seed records are fictional. Seeding runs in a transaction and can be repeated. The test verifies both delete rules and cleans up its own records even when a check fails.
 
 ## Test output
 
