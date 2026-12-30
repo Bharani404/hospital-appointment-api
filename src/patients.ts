@@ -5,14 +5,18 @@ export function createPatient(data: Prisma.PatientCreateInput): Promise<Patient>
   return prisma.patient.create({ data });
 }
 export function getPatient(id: number) {
-  return prisma.patient.findUnique({ where: { patientId: id }, include: { Appointments: true } });
+  return prisma.patient.findUnique({
+    where: { patientId: id },
+    include: { Appointments: { orderBy: { appointmentDate: 'asc' } } },
+  });
 }
 export function searchPatients(query: string): Promise<Patient[]> {
+  const term = query.trim();
   return prisma.patient.findMany({
     where: { OR: [
-      { firstName: { contains: query, mode: 'insensitive' } },
-      { lastName: { contains: query, mode: 'insensitive' } },
-      { email: { contains: query, mode: 'insensitive' } },
+      { firstName: { contains: term, mode: 'insensitive' } },
+      { lastName: { contains: term, mode: 'insensitive' } },
+      { email: { contains: term, mode: 'insensitive' } },
     ] },
     orderBy: { patientId: 'asc' },
   });

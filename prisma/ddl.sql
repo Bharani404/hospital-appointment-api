@@ -23,3 +23,5 @@ CREATE TABLE appointments (
   status TEXT NOT NULL DEFAULT 'scheduled',
   notes TEXT
 );
+CREATE INDEX appointments_doctor_date_idx ON appointments (doctor_id, appointment_date);
+CREATE INDEX appointments_patient_status_idx ON appointments (patient_id, status);

@@ -3,6 +3,7 @@ import { prisma } from './lib/prisma.js';
 
 export type AppointmentStatus = 'scheduled' | 'confirmed' | 'cancelled' | 'completed';
 export function bookAppointment(patientId: number, doctorId: number, appointmentDate: Date, notes: string | null = null) {
+  if (Number.isNaN(appointmentDate.getTime())) throw new Error('Invalid appointment date');
   return prisma.appointment.create({
     data: {
       Patient: { connect: { patientId } },
@@ -20,7 +21,7 @@ export function getAppointmentFull(id: number) {
 export function getDoctorUpcomingAppointments(doctorId: number, from: Date = new Date()) {
   return prisma.appointment.findMany({
     where: { doctorId, appointmentDate: { gte: from }, status: { in: ['scheduled', 'confirmed'] } },
-    include: { Patient: true, Doctor: true }, orderBy: { appointmentDate: 'asc' },
+    include: { Patient: true, Doctor: true }, orderBy: [{ appointmentDate: 'asc' }, { appointmentId: 'asc' }],
   });
 }
 export function setAppointmentStatus(id: number, status: AppointmentStatus): Promise<Appointment> {

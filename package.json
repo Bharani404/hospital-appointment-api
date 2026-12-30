@@ -6,7 +6,9 @@
     "test": "tsx src/test.ts",
     "generate": "prisma generate",
     "seed": "prisma db seed",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:setup": "tsx scripts/setup-db.ts",
+    "check": "tsc --noEmit && prisma validate"
   },
   "keywords": [],
   "author": "",
@@ -15,14 +17,17 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
-    "prisma": "^7.10.0",
+    "prisma": "7.10.0",
     "tsx": "^4.23.18",
     "typescript": "^7.1.2"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
-    "@prisma/client": "^7.10.0",
+    "@prisma/client": "7.10.0",
     "dotenv": "^18.0.10",
     "pg": "^8.23.1"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

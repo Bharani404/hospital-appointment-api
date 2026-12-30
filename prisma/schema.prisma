@@ -8,10 +8,10 @@ datasource db {
 }
 
 model Patient {
-  patientId    Int           @id @default(autoincrement()) @map("patient_id")
+  patientId    Int           @id(map: "patients_pkey") @default(autoincrement()) @map("patient_id")
   firstName    String        @map("first_name")
   lastName     String        @map("last_name")
-  email        String        @unique
+  email        String        @unique(map: "patients_email_key")
   phone        String?
   dateOfBirth  DateTime      @map("date_of_birth") @db.Date
   Appointments Appointment[]
@@ -20,10 +20,10 @@ model Patient {
 }
 
 model Doctor {
-  doctorId     Int           @id @default(autoincrement()) @map("doctor_id")
+  doctorId     Int           @id(map: "doctors_pkey") @default(autoincrement()) @map("doctor_id")
   firstName    String        @map("first_name")
   lastName     String        @map("last_name")
-  email        String        @unique
+  email        String        @unique(map: "doctors_email_key")
   specialty    String
   phone        String?
   Appointments Appointment[]
@@ -32,14 +32,16 @@ model Doctor {
 }
 
 model Appointment {
-  appointmentId   Int      @id @default(autoincrement()) @map("appointment_id")
+  appointmentId   Int      @id(map: "appointments_pkey") @default(autoincrement()) @map("appointment_id")
   patientId       Int      @map("patient_id")
   doctorId        Int      @map("doctor_id")
   appointmentDate DateTime @map("appointment_date") @db.Timestamp(6)
   status          String   @default("scheduled")
   notes           String?
-  Patient         Patient  @relation(fields: [patientId], references: [patientId], onDelete: Cascade, onUpdate: NoAction)
-  Doctor          Doctor   @relation(fields: [doctorId], references: [doctorId], onDelete: Cascade, onUpdate: NoAction)
+  Patient         Patient  @relation(fields: [patientId], references: [patientId], onDelete: Cascade, onUpdate: NoAction, map: "appointments_patient_id_fkey")
+  Doctor          Doctor   @relation(fields: [doctorId], references: [doctorId], onDelete: Cascade, onUpdate: NoAction, map: "appointments_doctor_id_fkey")
 
+  @@index([doctorId, appointmentDate], map: "appointments_doctor_date_idx")
+  @@index([patientId, status], map: "appointments_patient_status_idx")
   @@map("appointments")
 }
