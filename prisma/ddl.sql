@@ -1,0 +1,25 @@
+-- Three-table teaching schema. Replace with the lesson DDL if supplied.
+CREATE TABLE patients (
+  patient_id SERIAL PRIMARY KEY,
+  first_name TEXT NOT NULL,
+  last_name TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  phone TEXT,
+  date_of_birth DATE NOT NULL
+);
+CREATE TABLE doctors (
+  doctor_id SERIAL PRIMARY KEY,
+  first_name TEXT NOT NULL,
+  last_name TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  specialty TEXT NOT NULL,
+  phone TEXT
+);
+CREATE TABLE appointments (
+  appointment_id SERIAL PRIMARY KEY,
+  patient_id INTEGER NOT NULL REFERENCES patients(patient_id) ON DELETE CASCADE,
+  doctor_id INTEGER NOT NULL REFERENCES doctors(doctor_id) ON DELETE CASCADE,
+  appointment_date TIMESTAMP(6) NOT NULL,
+  status TEXT NOT NULL DEFAULT 'scheduled',
+  notes TEXT
+);
