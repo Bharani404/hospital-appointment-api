@@ -1,18 +1,28 @@
-import type { Doctor, Prisma } from '../generated/prisma/client.js';
+import { Prisma, type Doctor } from '../generated/prisma/client.js';
 import { prisma } from './lib/prisma.js';
 
 export function createDoctor(data: Prisma.DoctorCreateInput): Promise<Doctor> {
   return prisma.doctor.create({ data });
 }
 export function getDoctor(id: number) {
-  return prisma.doctor.findUnique({ where: { doctorId: id }, include: { Appointments: true } });
+  return prisma.doctor.findUnique({
+    where: { id },
+    include: { Appointments: { orderBy: { appointmentDate: 'asc' } } },
+  });
 }
 export function listDoctorsBySpecialty(specialty: string): Promise<Doctor[]> {
   return prisma.doctor.findMany({
-    where: { specialty: { equals: specialty, mode: 'insensitive' } },
-    orderBy: { doctorId: 'asc' },
+    where: { specialty: { equals: specialty.trim(), mode: 'insensitive' } },
+    orderBy: [{ lastName: 'asc' }, { id: 'asc' }],
   });
 }
-export function deleteDoctor(id: number): Promise<Doctor> {
-  return prisma.doctor.delete({ where: { doctorId: id } });
+export async function deleteDoctor(id: number): Promise<Doctor> {
+  try {
+    return await prisma.doctor.delete({ where: { id } });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
+      throw new Error('Cannot delete a doctor who still has appointments.', { cause: error });
+    }
+    throw error;
+  }
 }
