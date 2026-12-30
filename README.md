@@ -14,6 +14,12 @@ TypeScript CRUD functions using Prisma 7 and PostgreSQL.
 
 The included SQL defines a three-table teaching schema. Replace it and reconcile the Prisma schema if your lesson specifies different columns. Seed records are fictional. The test creates uniquely named records and deletes them after successful checks.
 
+## Test output
+
+The image below is a terminal-style rendering of the captured test output.
+
+![Successful CRUD test output](docs/test-output.png)
+
 ## Files
 
 - `prisma/ddl.sql` and `prisma/schema.prisma` define the database and mapped Prisma models.

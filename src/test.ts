@@ -36,11 +36,17 @@ async function test() {
   console.log('setAppointmentStatus: confirmed');
   assert.equal((await cancelAllPatientAppointments(patient.patientId)).count, 1);
   console.log('cancelAllPatientAppointments: 1 cancelled');
+  assert.equal((await getDoctorUpcomingAppointments(doctor.doctorId)).length, 0);
+  assert.equal((await cancelAllPatientAppointments(patient.patientId)).count, 0);
+  console.log('Cancelled appointments excluded from upcoming; repeat cancellation changes 0.');
   assert.equal((await deleteAppointment(appointment.appointmentId)).appointmentId, appointment.appointmentId);
+  assert.equal(await getAppointmentFull(appointment.appointmentId), null);
   console.log('deleteAppointment: deleted');
   assert.equal((await deletePatient(patient.patientId)).patientId, patient.patientId);
+  assert.equal(await getPatient(patient.patientId), null);
   console.log('deletePatient: deleted');
   assert.equal((await deleteDoctor(doctor.doctorId)).doctorId, doctor.doctorId);
+  assert.equal(await getDoctor(doctor.doctorId), null);
   console.log('deleteDoctor: deleted');
   console.log('All CRUD tests passed.');
 }
